@@ -25,9 +25,9 @@ Os smoke tests verificam renderização, tema, restauração do perfil, divisão
 - Catálogo pesquisável, filtros por grupo muscular, cadastro, edição e exclusão de exercícios.
 - Sessão de treino com cronômetro, marcação dos exercícios e histórico.
 - Lembretes diários com ativação, exclusão e notificações enquanto o aplicativo estiver aberto.
-- Perfil de demonstração. Sem autenticação real nesta etapa.
+- Cadastro e login por e-mail e senha com Supabase Auth.
 
-Dados persistem no `localStorage` deste navegador. O compartilhamento entre amigos, autenticação, sincronização e notificações com o app fechado dependem do backend.
+O visitante usa o armazenamento local. Cada conta sincroniza nome, camisa, catálogo, divisão, séries, lembretes e histórico com a API. O primeiro acesso inicia uma divisão padrão para evitar importar dados de outra pessoa no mesmo navegador. A sincronização lê ao entrar e salva após edições. Se outra aba gravar primeiro, o app sinaliza conflito. Aguarde “Sincronizado” antes de fechar. Fotos continuam no projeto.
 
 ## Estrutura
 
@@ -38,7 +38,7 @@ src/
   features/            # Dashboard, catálogo, treinos, lembretes, perfil e evolução
   data/                # Catálogo inicial e divisão semanal
   hooks/               # Persistência local e acessibilidade do modal
-  services/            # Cliente HTTP para a futura API
+  services/            # Supabase Auth e cliente da API
   state/               # Contexto e estado compartilhado
   styles/              # Tema e estilos globais
   types/               # Tipos do domínio
@@ -46,9 +46,9 @@ src/
 
 Componentes e estilos ficam em arquivos separados. Estilos específicos ficam junto à funcionalidade correspondente.
 
-## Conectar API depois
+## Conexão com a API
 
-Copie `.env.example` para `.env.local` e informe `VITE_API_URL`. O cliente está em `src/services/api.ts`. Os dados ainda são locais; configurar a variável não conecta automaticamente as funcionalidades. Endpoints, autenticação e contratos precisam ser integrados conforme sua API.
+Configure as três variáveis de `.env.example` em `.env.local`. Use a chave pública anon do mesmo projeto Supabase da API. Sem configuração, o app funciona em modo local. Inicie a API com `npm start` em `C:\Codes\BOLAO_COPA\api`. A rota `/api/v1/treinos/perfil` usa GET e PUT autenticados. Veja `docs/super-treinos.md` na API.
 
 Nunca coloque senhas, chaves privadas ou credenciais do banco em variáveis `VITE_`: elas são públicas no bundle.
 
@@ -61,7 +61,7 @@ Importe este repositório na Vercel. O `vercel.json` configura:
 - Saída: `dist`.
 - Fallback para o aplicativo.
 
-Quando integrar a API, configure `VITE_API_URL` nas variáveis de ambiente da Vercel e faça outro deploy. Publicação não foi executada nesta etapa.
+Publique a API com a origem do site em `TREINOS_FRONTEND_ORIGINS`. Autorize o endereço de retorno no Supabase Auth. Configure na Vercel `VITE_API_URL` com a origem HTTPS da API, `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Gere um novo build.
 
 Imagens ilustrativas hospedadas no Unsplash e fontes no Google Fonts requerem acesso à internet. A divisão inicial é demonstrativa; ajuste a execução e as cargas com um profissional.
 

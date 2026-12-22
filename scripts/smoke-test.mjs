@@ -39,6 +39,44 @@ after(async () => {
   await server.close();
 });
 
+test("contas novas e existentes não herdam dados do visitante", async () => {
+  const { AccountContext } = await server.ssrLoadModule(
+    "/src/state/Account.ts",
+  );
+  storage.set("st-name", JSON.stringify("Visitante"));
+  storage.set(
+    "st-history",
+    JSON.stringify([{ day: 0, date: new Date().toISOString() }]),
+  );
+  function Snapshot() {
+    const { name, history, variants, profileId } = useAppState();
+    return [name, history.length, variants[profileId]].join("|");
+  }
+  function snapshot(dados) {
+    return renderToString(
+      React.createElement(
+        AccountContext.Provider,
+        {
+          value: {
+            id: "abc",
+            email: "teste@example.org",
+            initialName: "Nova",
+            versao: dados ? 1 : 0,
+            dados,
+          },
+        },
+        React.createElement(Snapshot),
+      ),
+    );
+  }
+  try {
+    assert.equal(snapshot(null), "Nova|0|");
+    assert.equal(snapshot({ name: "Ana", color: 0, history: [] }), "Ana|0|0");
+  } finally {
+    storage.clear();
+  }
+});
+
 test("catálogo salvo usa capas estáticas mesmo com nomes personalizados", async () => {
   const { initialExercises } = await server.ssrLoadModule(
     "/src/data/workouts.ts",

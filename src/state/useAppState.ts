@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { AccountContext } from "./Account";
+import { useProfileSync } from "../hooks/useProfileSync";
+import { useContext, useEffect, useState } from "react";
 import { useSaved } from "../hooks/useSaved";
 import { initialExercises, days } from "../data/workouts";
 import type { Exercise, Reminder } from "../types";
@@ -39,6 +41,7 @@ const normalize = (text: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 export function useAppState() {
+  const account = useContext(AccountContext);
   const [page, setPage] = useState("Visão geral");
   const [name, setName] = useSaved("st-name", "");
   const [profileId, setProfileId] = useSaved("st-profile-id", "");
@@ -52,13 +55,14 @@ export function useAppState() {
     upgradeCatalog,
   );
   useEffect(() => {
+    if (account) return;
     try {
       if (localStorage.getItem("st-exercises") === JSON.stringify(exercises))
         localStorage.setItem("st-catalog-version", "2");
     } catch {
       /* Storage can be disabled. */
     }
-  }, [exercises]);
+  }, [exercises, account]);
   const [plan, setPlan] = useSaved<number[][]>("st-plan", [
     [1, 2, 3, 4],
     [5],
@@ -91,6 +95,16 @@ export function useAppState() {
     "st-history",
     [],
   );
+  const sync = useProfileSync(account, {
+    name,
+    color: variants[profileId] ?? null,
+    plan,
+    exercises,
+    workoutTitles,
+    prescriptions,
+    reminders,
+    history,
+  });
   const [day, setDay] = useState(0);
   const [filter, setFilter] = useState("Todos");
   const [query, setQuery] = useState("");
@@ -126,7 +140,7 @@ export function useAppState() {
       reminders
         .filter((r) => r.active && r.time === time)
         .forEach((r) => {
-          const key = `st-notified-${r.id}-${now.toDateString()}`;
+          const key = `st-notified-${account?.id ?? "guest"}-${r.id}-${now.toDateString()}`;
           if (!sessionStorage.getItem(key)) {
             setNotice(r.text);
             if (
@@ -171,6 +185,8 @@ export function useAppState() {
   };
 
   return {
+    account,
+    sync,
     page,
     setPage,
     name,

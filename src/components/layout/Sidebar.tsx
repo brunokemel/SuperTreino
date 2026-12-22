@@ -1,3 +1,4 @@
+import { Logo } from "../ui/Logo";
 import { Avatar } from "../../features/profile/Avatar";
 import {
   ArrowRight,
@@ -36,13 +37,7 @@ export function Sidebar() {
           navigate("Visão geral");
         }}
       >
-        <span className="brand-icon">
-          <Dumbbell size={25} />
-        </span>
-        <span>
-          SUPER<span className="brand-light">TREINOS</span>
-          <small>SEU PRÓXIMO NÍVEL.</small>
-        </span>
+        <Logo size={132} />
       </a>
       <div className="workspace">
         <span className="workspace-icon">
@@ -103,7 +98,7 @@ export function Sidebar() {
           <Avatar identity={profileId || name} variant={variants[profileId]} />{" "}
           <span>
             {name || "Atleta"}
-            <small>{name ? "Meu perfil" : "Modo demonstração"}</small>
+            <small>{name ? "Meu perfil" : "Entrar ou criar conta"}</small>
           </span>
           <Settings2 size={18} />
         </button>

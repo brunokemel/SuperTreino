@@ -1,4 +1,5 @@
-import { Dumbbell } from "lucide-react";
+import { Logo } from "../ui/Logo";
+
 import { FooterContainer } from "./Footer.styles";
 export function Footer() {
   return (
@@ -6,8 +7,7 @@ export function Footer() {
       {" "}
       <footer>
         <span className="footer-brand">
-          <Dumbbell size={16} />
-          SUPER TREINOS
+          <Logo size={64} />
         </span>
         <span>Construído com foco. Feito pra evoluir.</span>
         <span>

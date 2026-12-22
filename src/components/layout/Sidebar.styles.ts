@@ -9,38 +9,17 @@ export const SidebarContainer = styled.aside`
   z-index: 20;
   display: flex;
   flex-direction: column;
-  padding: 32px 19px 0;
+  padding: 16px 19px 0;
+  overflow-y: auto;
   .brand {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 9px;
-    color: white;
+    justify-content: center;
   }
-  .brand-icon {
-    color: #ff7139;
-    display: flex;
-    transform: rotate(-25deg);
-  }
-  .brand > span:last-child {
-    font-family: "Barlow Condensed", sans-serif;
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: -0.4px;
-    line-height: 1;
-  }
-  .brand-light {
-    color: #f57a44;
-    font-weight: 600;
-  }
-  .brand small {
-    display: block;
-    color: #788174;
-    font-family: "DM Sans", sans-serif;
-    font-size: 7px;
-    letter-spacing: 2.2px;
-    margin-top: 9px;
-    font-weight: 500;
+  @media (max-height: 850px) {
+    .brand img {
+      width: 90px;
+      height: 90px;
+    }
   }
   .workspace {
     display: flex;
@@ -48,7 +27,7 @@ export const SidebarContainer = styled.aside`
     gap: 10px;
     border: 1px solid #30382e;
     padding: 12px 10px;
-    margin: 37px 4px 28px;
+    margin: 18px 4px 24px;
     border-radius: 6px;
     color: #e0e6db;
     font-size: 11px;
@@ -215,13 +194,6 @@ export const SidebarContainer = styled.aside`
     width: 205px;
     padding-left: 13px;
     padding-right: 13px;
-    .brand {
-      padding: 0;
-      gap: 8px;
-    }
-    .brand > span:last-child {
-      font-size: 23px;
-    }
     .nav-item {
       padding-left: 10px;
       gap: 10px;

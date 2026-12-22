@@ -28,6 +28,38 @@ export default function App() {
         {mobile && <SidebarOverlay onClick={() => setMobile(false)} />}
         <MainShell>
           <Header />
+          {state.account && (
+            <div
+              role="status"
+              style={{ textAlign: "right", padding: "8px 24px", fontSize: 12 }}
+            >
+              {state.sync.status === "saved" ? (
+                "Sincronizado"
+              ) : state.sync.status === "pending" ? (
+                "Salvando…"
+              ) : state.sync.status === "conflict" ? (
+                <>
+                  Outra sessão alterou o perfil.{" "}
+                  <button
+                    className="text-button"
+                    onClick={() => location.reload()}
+                  >
+                    Descartar alterações locais e recarregar
+                  </button>
+                </>
+              ) : (
+                <>
+                  Alterações não salvas.{" "}
+                  <button
+                    className="text-button"
+                    onClick={state.sync.retrySave}
+                  >
+                    Tentar novamente
+                  </button>
+                </>
+              )}
+            </div>
+          )}
           <MainContent>
             <PageHeading />
             {(page === "Visão geral" || page === "Meus treinos") && (

@@ -9,15 +9,12 @@ export function FriendsNotice() {
       </div>
       <span className="eyebrow">JUNTOS, MAIS FORTES</span>
       <h2>Sua equipe vem aí.</h2>
-      <p>
-        Treinos compartilhados, convites e desafios entre amigos estarão
-        disponíveis após a integração com API e banco.
-      </p>
+      <p>Convites e desafios entre amigos ainda não estão disponíveis.</p>
       <div className="feature-note">
         <Users size={20} />
         <span>
-          Por enquanto, cada pessoa pode personalizar seus treinos no próprio
-          navegador.
+          Cada pessoa pode entrar na própria conta para personalizar seus
+          treinos.
         </span>
       </div>
       <button className="button primary" onClick={() => setModal(null)}>

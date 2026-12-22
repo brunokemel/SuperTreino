@@ -1,9 +1,13 @@
+import { Access } from "./Access";
+import { auth } from "../../services/auth";
 import { Avatar, jerseys, profileKey } from "./Avatar";
 import { useState } from "react";
 import { ArrowRight, LogOut } from "lucide-react";
 import { useApp } from "../../state/AppContext";
 export function LoginForm() {
   const {
+    account,
+    sync,
     name,
     setName,
     profileId,
@@ -19,6 +23,7 @@ export function LoginForm() {
   const [choices, setChoices] = useState<Record<string, number>>({});
   const variant = choices[key] ?? variants[key] ?? choices[""];
 
+  if (auth && !account) return <Access />;
   return (
     <>
       <Avatar identity={key || loginName} size={108} variant={variant} />
@@ -55,7 +60,11 @@ export function LoginForm() {
             setVariants({ ...variants, [key]: variant });
           setName(loginName.trim());
           setModal(null);
-          setNotice("Perfil local atualizado. Bora treinar!");
+          setNotice(
+            account
+              ? "Perfil atualizado."
+              : "Perfil local atualizado. Bora treinar!",
+          );
         }}
       >
         <label>
@@ -72,6 +81,7 @@ export function LoginForm() {
         <label>
           E-mail
           <input
+            readOnly={!!account}
             type="email"
             required
             autoComplete="email"
@@ -81,13 +91,12 @@ export function LoginForm() {
           />
         </label>
         <button className="button primary" type="submit">
-          Entrar na demonstração
+          {account ? "Salvar perfil" : "Entrar na demonstração"}
           <ArrowRight size={17} />
         </button>
       </form>
       <p className="form-note">
-        Perfil local de demonstração. Os treinos ainda são compartilhados neste
-        navegador.{" "}
+        {account ? "Perfil conectado. " : "Perfil local de demonstração. "}
         {key && (
           <>
             Arquivo do rosto <code>{profileKey(key)}.webp</code>
@@ -96,15 +105,20 @@ export function LoginForm() {
       </p>
       {name && (
         <button
+          disabled={sync.status === "pending"}
           className="text-button"
           onClick={() => {
+            if (account) {
+              void auth?.signOut({ scope: "local" });
+              return;
+            }
             setName("");
             setProfileId("");
             setModal(null);
           }}
         >
           <LogOut size={15} />
-          Sair do perfil local
+          {account ? "Sair da conta" : "Sair do perfil local"}
         </button>
       )}
     </>

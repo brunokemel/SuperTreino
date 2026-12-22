@@ -27,7 +27,7 @@ export function HelpContent() {
       </div>
       <p className="form-note">
         Divisão inicial ilustrativa. Ajuste carga e execução com orientação de
-        um profissional. Dados salvos somente neste navegador.
+        um profissional. Entre para sincronizar os dados entre dispositivos.
       </p>
     </>
   );

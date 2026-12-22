@@ -82,8 +82,7 @@ export function WorkoutEditor() {
         </select>
       </label>
       <p className="form-note">
-        Alterações salvas automaticamente neste navegador. Cada dia tem suas
-        próprias séries e repetições.
+        Salvamento automático. Cada dia tem suas próprias séries e repetições.
       </p>
       <button className="button primary" onClick={() => setModal(null)}>
         <Check size={16} />

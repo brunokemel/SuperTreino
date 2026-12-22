@@ -1,3 +1,4 @@
+import { Logo } from "../ui/Logo";
 import { Avatar } from "../../features/profile/Avatar";
 import { Bell, CalendarDays, ChevronRight, Menu } from "lucide-react";
 import { useApp } from "../../state/AppContext";
@@ -23,6 +24,12 @@ export function Header() {
           onClick={() => setMobile(!mobile)}
         >
           <Menu size={22} />
+        </button>
+        <button
+          className="mobile-brand"
+          onClick={() => navigate("Visão geral")}
+        >
+          <Logo size={52} />
         </button>
         <span>Meu espaço</span>
         <ChevronRight size={14} />

@@ -1,17 +1,25 @@
-// Centralize future backend calls here. Never put private API keys in VITE_ variables.
-export const apiBaseUrl =
-  (import.meta as ImportMeta & { env: Record<string, string> }).env
-    .VITE_API_URL || "";
-export async function apiRequest<T>(
-  path: string,
-  options?: RequestInit,
-): Promise<T> {
-  if (!apiBaseUrl)
-    throw new Error("Configure VITE_API_URL para conectar o backend.");
-  const response = await fetch(`${apiBaseUrl}${path}`, {
-    ...options,
-    headers: { "Content-Type": "application/json", ...options?.headers },
+import { auth } from "./auth";
+import type { Profile } from "../state/Account";
+type Document = { versao: number; dados: Profile | null };
+export async function profileRequest(
+  id: string,
+  write?: Document,
+): Promise<Document> {
+  const session = (await auth?.getSession())?.data.session;
+  if (!session || session.user.id !== id) throw Error("401");
+  const base = import.meta.env.VITE_API_URL.replace(/\/$/, "");
+  const response = await fetch(base + "/api/v1/treinos/perfil", {
+    method: write ? "PUT" : "GET",
+    headers: {
+      Authorization: "Bearer " + session.access_token,
+      "Content-Type": "application/json",
+    },
+    body: write ? JSON.stringify(write) : undefined,
+    signal: AbortSignal.timeout(12000),
   });
-  if (!response.ok) throw new Error(`Erro na API: ${response.status}`);
-  return response.json() as Promise<T>;
+  if (!response.ok) throw Error(String(response.status));
+  const result = await response.json();
+  if (!Number.isSafeInteger(result.versao) || (!write && !("dados" in result)))
+    throw Error("Resposta inválida");
+  return result;
 }

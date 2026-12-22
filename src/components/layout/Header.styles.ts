@@ -56,6 +56,7 @@ export const HeaderContainer = styled.header`
     right: 5px;
     top: 2px;
   }
+  .mobile-brand,
   .mobile-toggle {
     display: none;
     border: 0;
@@ -67,6 +68,13 @@ export const HeaderContainer = styled.header`
   }
   @media (max-width: 800px) {
     height: 65px;
+    .mobile-brand {
+      display: block;
+    }
+    .breadcrumb > span,
+    .breadcrumb > svg {
+      display: none;
+    }
     .mobile-toggle {
       display: flex;
       margin-right: 4px;
