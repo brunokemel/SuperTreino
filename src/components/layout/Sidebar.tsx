@@ -98,7 +98,7 @@ export function Sidebar() {
           <Avatar identity={profileId || name} variant={variants[profileId]} />{" "}
           <span>
             {name || "Atleta"}
-            <small>{name ? "Meu perfil" : "Entrar ou criar conta"}</small>
+            <small>Meu perfil</small>
           </span>
           <Settings2 size={18} />
         </button>

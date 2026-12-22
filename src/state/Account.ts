@@ -12,7 +12,8 @@ export type Profile = {
 };
 export type Account = {
   id: string;
-  email: string;
+  login: string;
+  token: string;
   initialName: string;
   versao: number;
   dados: Profile | null;

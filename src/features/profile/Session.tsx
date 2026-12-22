@@ -1,10 +1,10 @@
+import { Access } from "./Access";
 import { useEffect, useState, type ReactNode } from "react";
-import type { User } from "@supabase/auth-js";
-import { auth } from "../../services/auth";
-import { profileRequest } from "../../services/api";
+import { loadAccount, request, sessionKey } from "../../services/api";
+import { logout } from "../../services/auth";
+import { setCatalog, type Catalog } from "../../data/workouts";
 import { AccountContext, type Account } from "../../state/Account";
 import { styled } from "styled-components";
-
 const Message = styled.main`
   padding: 15vh 24px;
   text-align: center;
@@ -13,81 +13,67 @@ const Message = styled.main`
   }
 `;
 export function Session({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null | undefined>(
-    auth ? undefined : null,
+  const [account, setAccount] = useState<Account | null | undefined>(() =>
+    typeof window === "undefined" || !sessionStorage.getItem(sessionKey)
+      ? null
+      : undefined,
   );
-  const [account, setAccount] = useState<Account | null>(null);
   const [failed, setFailed] = useState(false);
-  const [retry, setRetry] = useState(0);
   useEffect(() => {
-    const sub = auth?.onAuthStateChange((_, session) =>
-      setUser(session?.user ?? null),
-    );
-    return () => sub?.data.subscription.unsubscribe();
-  }, []);
-  const id = user?.id,
-    email = user?.email;
-  const label = user?.user_metadata?.treinos_name;
-  useEffect(() => {
-    if (!id || !email) {
-      setAccount(null);
-      return;
-    }
     let active = true;
-    setFailed(false);
-    profileRequest(id)
-      .then((result) => {
-        if (active)
-          setAccount({
-            id,
-            email,
-            initialName: (
-              (typeof label === "string" && label.trim()) ||
-              email.split("@")[0]
-            ).slice(0, 40),
-            ...result,
-          });
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
+    const token = sessionStorage.getItem(sessionKey);
+    if (!token) return;
+    async function start(token: string) {
+      const user = await loadAccount(token);
+      const catalog = await request<Catalog>(
+        "/catalogo",
+        "GET",
+        undefined,
+        token,
+      );
+      if (!active) return;
+      setCatalog(catalog);
+
+      if (active) setAccount(user);
+    }
+    start(token).catch((error) => {
+      if (!active) return;
+      if (error.message === "401") {
+        sessionStorage.removeItem(sessionKey);
+        setAccount(null);
+      } else setFailed(true);
+    });
     return () => {
       active = false;
     };
-  }, [id, email, label, retry]);
-  if (user === null)
-    return (
-      <AccountContext.Provider key="guest" value={null}>
-        {children}
-      </AccountContext.Provider>
-    );
-  if (!account || account.id !== id || account.email !== email)
+  }, []);
+  if (account === null) return <Access />;
+  if (account === undefined)
     return (
       <Message role="status">
         {failed ? (
           <>
-            Não foi possível carregar seus treinos.
+            Não foi possível carregar o Super Treinos.
             <br />
             <button
               className="button primary"
-              onClick={() => setRetry((r) => r + 1)}
+              onClick={() => location.reload()}
             >
               Tentar novamente
             </button>
-            <button
-              className="button secondary"
-              onClick={() => auth?.signOut({ scope: "local" })}
-            >
-              Sair
-            </button>
+            {sessionStorage.getItem(sessionKey) && (
+              <button className="button secondary" onClick={logout}>
+                Sair
+              </button>
+            )}
           </>
         ) : (
-          "Carregando perfil…"
+          "Carregando treinos…"
         )}
       </Message>
     );
   return (
-    <AccountContext.Provider key={account.id} value={account}>
+    <AccountContext.Provider value={account}>
       {children}
     </AccountContext.Provider>
   );

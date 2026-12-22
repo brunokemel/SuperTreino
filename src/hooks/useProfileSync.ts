@@ -28,7 +28,7 @@ export function useProfileSync(account: Account | null, profile: Profile) {
     const timer = setTimeout(async () => {
       writing.current = true;
       try {
-        const result = await profileRequest(account.id, {
+        const result = await profileRequest(account.token, {
           versao: version.current,
           dados: JSON.parse(doc),
         });

@@ -1,40 +1,14 @@
+import type { Exercise } from "../types";
 import { AccountContext } from "./Account";
 import { useProfileSync } from "../hooks/useProfileSync";
 import { useContext, useEffect, useState } from "react";
-import { useSaved } from "../hooks/useSaved";
-import { initialExercises, days } from "../data/workouts";
-import type { Exercise, Reminder } from "../types";
-function upgradeCatalog(saved: Exercise[]) {
-  if (saved === initialExercises) return saved;
-  try {
-    if (localStorage.getItem("st-catalog-version") === "2") {
-      return saved.map((exercise) => {
-        const original = initialExercises.find(
-          (item) => item.id === exercise.id,
-        );
-        return original &&
-          exercise.demo === original.demo &&
-          exercise.image.includes("strengthlog.com/")
-          ? { ...exercise, image: original.image }
-          : exercise;
-      });
-    }
-  } catch {
-    return saved;
-  }
-  const existing = saved.map((e) => {
-    const original = initialExercises.find(
-      (item) => item.id === e.id && item.name === e.name,
-    );
-    return original ? { ...original, ...e, image: original.image } : e;
-  });
-  return [
-    ...existing,
-    ...initialExercises.filter(
-      (e) => e.id > 10 && !saved.some((item) => item.id === e.id),
-    ),
-  ];
-}
+import {
+  initialExercises,
+  days,
+  defaultPlan,
+  defaultReminders,
+  withMedia,
+} from "../data/workouts";
 const normalize = (text: string) =>
   text
     .normalize("NFD")
@@ -43,63 +17,34 @@ const normalize = (text: string) =>
 export function useAppState() {
   const account = useContext(AccountContext);
   const [page, setPage] = useState("Visão geral");
-  const [name, setName] = useSaved("st-name", "");
-  const [profileId, setProfileId] = useSaved("st-profile-id", "");
-  const [variants, setVariants] = useSaved<Record<string, number>>(
-    "st-avatar-colors",
-    {},
+  if (!account) throw Error("Sessão obrigatória");
+  const { dados, login: profileId } = account;
+  const [name, setName] = useState(dados?.name ?? account.initialName);
+  const [variants, setVariants] = useState<Record<string, number>>(
+    dados?.color != null ? { [profileId]: dados.color } : {},
   );
-  const [exercises, setExercises] = useSaved<Exercise[]>(
-    "st-exercises",
-    initialExercises,
-    upgradeCatalog,
+  const [storedExercises, setExercises] = useState(
+    dados?.exercises ?? initialExercises,
   );
-  useEffect(() => {
-    if (account) return;
-    try {
-      if (localStorage.getItem("st-exercises") === JSON.stringify(exercises))
-        localStorage.setItem("st-catalog-version", "2");
-    } catch {
-      /* Storage can be disabled. */
-    }
-  }, [exercises, account]);
-  const [plan, setPlan] = useSaved<number[][]>("st-plan", [
-    [1, 2, 3, 4],
-    [5],
-    [6, 7],
-    [8, 9],
-    [10],
-  ]);
-  const [workoutTitles, setWorkoutTitles] = useSaved<string[]>(
-    "st-workout-titles",
-    days.map((day) => day.title),
+  const exercises = storedExercises.map(withMedia);
+  const [plan, setPlan] = useState(dados?.plan ?? defaultPlan);
+  const [workoutTitles, setWorkoutTitles] = useState(
+    dados?.workoutTitles ?? days.map((d) => d.title),
   );
-  const [prescriptions, setPrescriptions] = useSaved<
-    Record<string, { sets?: number; reps?: string }>
-  >("st-prescriptions", {});
-  const [reminders, setReminders] = useSaved<Reminder[]>("st-reminders", [
-    {
-      id: 1,
-      text: "Hora de treinar. Bora pra cima!",
-      time: "18:00",
-      active: true,
-    },
-    {
-      id: 2,
-      text: "Preparar a mochila de treino",
-      time: "17:30",
-      active: false,
-    },
-  ]);
-  const [history, setHistory] = useSaved<{ date: string; day: number }[]>(
-    "st-history",
-    [],
+  const [prescriptions, setPrescriptions] = useState<
+    import("./Account").Profile["prescriptions"]
+  >(dados?.prescriptions ?? {});
+  const [reminders, setReminders] = useState(
+    dados?.reminders ?? defaultReminders,
   );
+  const [history, setHistory] = useState<
+    import("./Account").Profile["history"]
+  >(dados?.history ?? []);
   const sync = useProfileSync(account, {
     name,
     color: variants[profileId] ?? null,
     plan,
-    exercises,
+    exercises: storedExercises,
     workoutTitles,
     prescriptions,
     reminders,
@@ -140,7 +85,7 @@ export function useAppState() {
       reminders
         .filter((r) => r.active && r.time === time)
         .forEach((r) => {
-          const key = `st-notified-${account?.id ?? "guest"}-${r.id}-${now.toDateString()}`;
+          const key = `st-notified-${account.id}-${r.id}-${now.toDateString()}`;
           if (!sessionStorage.getItem(key)) {
             setNotice(r.text);
             if (
@@ -192,7 +137,7 @@ export function useAppState() {
     name,
     setName,
     profileId,
-    setProfileId,
+
     variants,
     setVariants,
     exercises,

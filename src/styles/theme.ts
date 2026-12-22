@@ -11,7 +11,7 @@ export const theme = {
     sidebar: "#141916",
   },
   fonts: {
-    body: "'DM Sans', sans-serif",
+    body: "'DM Sans Variable', sans-serif",
     display: "'Barlow Condensed', sans-serif",
   },
 };
