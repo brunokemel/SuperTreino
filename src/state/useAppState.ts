@@ -59,7 +59,9 @@ export function useAppState() {
     | "reminder"
     | "workout"
     | "edit"
-    | "friends"
+    | "groups"
+    | "share"
+    | "inbox"
     | "help"
     | null
   >(null);
@@ -99,13 +101,15 @@ export function useAppState() {
     }, 15000);
     return () => clearInterval(timer);
   }, [reminders]);
-  const todayExercises = plan[day]
-    .map((id) => exercises.find((e) => e.id === id))
-    .filter((e): e is Exercise => !!e)
-    .map((exercise) => ({
-      ...exercise,
-      ...prescriptions[`${day}:${exercise.id}`],
-    }));
+  const exercisesForDay = (selected: number) =>
+    plan[selected]
+      .map((id) => exercises.find((e) => e.id === id))
+      .filter((e): e is Exercise => !!e)
+      .map((exercise) => ({
+        ...exercise,
+        ...prescriptions[`${selected}:${exercise.id}`],
+      }));
+  const todayExercises = exercisesForDay(day);
   const shown = exercises.filter(
     (e) =>
       (filter === "Todos" || e.group === filter) &&
@@ -141,6 +145,7 @@ export function useAppState() {
     variants,
     setVariants,
     exercises,
+    storedExercises,
     setExercises,
     plan,
     setPlan,
@@ -171,6 +176,7 @@ export function useAppState() {
     seconds,
     setSeconds,
     todayExercises,
+    exercisesForDay,
     shown,
     navigate,
     finish,

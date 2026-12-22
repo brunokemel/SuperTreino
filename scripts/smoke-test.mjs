@@ -146,3 +146,98 @@ test("catálogo restaura capas sem acessar URLs antigas do perfil", () => {
   assert.match(html, /capas\/1.webp/);
   assert.doesNotMatch(html, /antiga.gif/);
 });
+
+test("compartilha só o treino e importa sem alterar o catálogo ou outros dias", async () => {
+  const { snapshot, importWorkout } = await server.ssrLoadModule(
+    "/src/features/community/workoutCopy.ts",
+  );
+  const current = {
+    ...defaults,
+    workoutTitles: ["A", "B", "C", "D", "E"],
+    prescriptions: { "0:1": { sets: 6 }, "1:1": { sets: 2 } },
+  };
+  const copy = snapshot("Força", [
+    { ...exercise, name: "Supino adaptado", sets: 5, reps: "8" },
+    { ...exercise, id: 99, sets: 3 },
+  ]);
+  assert.equal(copy.exercises[0].demo, undefined);
+  assert.equal(copy.exercises[0].image, undefined);
+  const result = importWorkout(current, 1, copy);
+  const [custom, original] = result.plan[1];
+  assert.notEqual(custom, 1);
+  assert.equal(original, 1);
+  assert.equal(result.exercises.length, 2);
+  assert.equal(result.exercises[0].name, "Supino");
+  assert.deepEqual(result.prescriptions["1:" + custom], { sets: 5, reps: "8" });
+  assert.deepEqual(result.prescriptions["1:1"], { sets: 3, reps: "10" });
+  assert.deepEqual(result.prescriptions["0:1"], { sets: 6 });
+  assert.deepEqual(result.workoutTitles, ["A", "Força", "C", "D", "E"]);
+  assert.deepEqual(current.plan[1], []);
+  assert.deepEqual(importWorkout(result, 1, copy), result);
+});
+
+test("menu, envio, grupos e telas de carregamento", async () => {
+  const { Loading } = await server.ssrLoadModule(
+    "/src/features/profile/Loading.tsx",
+  );
+  const { ShareWorkout, Inbox } = await server.ssrLoadModule(
+    "/src/features/community/Sharing.tsx",
+  );
+  const { Groups } = await server.ssrLoadModule(
+    "/src/features/community/Groups.tsx",
+  );
+  assert.match(render().html, /Treinos recebidos/);
+  assert.match(render(WorkoutEditor).html, /Compartilhar treino/);
+  assert.match(render(ShareWorkout).html, /Usuário de destino/);
+  assert.match(render(Inbox).html, /Buscando treinos/);
+  assert.match(render(Groups).html, /Grupos de treino/);
+  assert.match(render(Catalog).html, /class="loading"/);
+  for (const stage of [0, 1, 2]) {
+    const html = renderToString(React.createElement(Loading, { stage }));
+    assert.match(html, /role="status"/);
+    assert.equal(html.match(/aria-current="step"/g).length, 1);
+  }
+});
+
+test("login completo usa uma requisição e a API antiga mantém o fallback", async (t) => {
+  const { login } = await server.ssrLoadModule("/src/services/auth.ts");
+  const { loadAccount } = await server.ssrLoadModule("/src/services/api.ts");
+  const perfil = { id: "1", login: "ana", nome: "Ana", versao: 0, dados: null };
+  const urls = [];
+  const responses = [
+    { token: "abc", perfil, catalogo: defaults },
+    perfil,
+    defaults,
+    { ...perfil, catalogo: defaults },
+  ];
+  const storage = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", {
+    configurable: true,
+    value: { setItem() {} },
+  });
+  t.after(() => {
+    if (storage) Object.defineProperty(globalThis, "sessionStorage", storage);
+    else delete globalThis.sessionStorage;
+  });
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    urls.push(url.split("/").at(-1));
+    if (url.endsWith("/login"))
+      assert.equal(JSON.parse(options.body).inicio, true);
+    return Response.json(responses.shift());
+  });
+  const result = await login("ana", "teste");
+  const first = await loadAccount(result.token, {
+    ...result.perfil,
+    catalogo: result.catalogo,
+  });
+  assert.deepEqual(urls, ["login"]);
+  assert.equal(first.user.initialName, "Ana");
+  assert.deepEqual(await loadAccount("abc"), first);
+  assert.deepEqual(await loadAccount("abc"), first);
+  assert.deepEqual(urls, [
+    "login",
+    "perfil?inicio=1",
+    "catalogo",
+    "perfil?inicio=1",
+  ]);
+});

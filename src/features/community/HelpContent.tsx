@@ -1,4 +1,4 @@
-import { Bell, BookOpen, Dumbbell } from "lucide-react";
+import { Bell, BookOpen, Dumbbell, Users } from "lucide-react";
 export function HelpContent() {
   return (
     <>
@@ -16,6 +16,14 @@ export function HelpContent() {
         <p>
           <strong>Seu catálogo</strong>Busque exercícios, adicione ao dia
           selecionado ou crie os seus.
+        </p>
+      </div>
+      <div className="help-item">
+        <Users size={20} />
+        <p>
+          <strong>Treine com outras pessoas</strong>Em “Editar divisão”, escolha
+          “Compartilhar treino” e informe o usuário. Em “Grupos de treino”,
+          crie um grupo ou entre com um código. Confira o dia antes de importar.
         </p>
       </div>
       <div className="help-item">

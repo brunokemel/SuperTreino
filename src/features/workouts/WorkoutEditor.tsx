@@ -1,5 +1,5 @@
 import { WorkoutExerciseRow } from "./WorkoutExerciseRow";
-import { Check } from "lucide-react";
+import { Check, Send } from "lucide-react";
 import { useApp } from "../../state/AppContext";
 import { days } from "../../data/workouts";
 export function WorkoutEditor() {
@@ -52,6 +52,13 @@ export function WorkoutEditor() {
           }}
         />
       </label>
+      <button
+        className="button secondary"
+        disabled={!todayExercises.length}
+        onClick={() => setModal("share")}
+      >
+        <Send size={16} /> Compartilhar treino
+      </button>
       <div className="edit-list">
         {todayExercises.map((exercise) => (
           <WorkoutExerciseRow key={exercise.id} exercise={exercise} />

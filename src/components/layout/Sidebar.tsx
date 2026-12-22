@@ -12,6 +12,7 @@ import {
   Settings2,
   TrendingUp,
   Users,
+  Inbox,
   Zap,
 } from "lucide-react";
 import { useApp } from "../../state/AppContext";
@@ -25,6 +26,7 @@ export function Sidebar() {
     reminders,
     setModal,
     mobile,
+    setMobile,
     navigate,
   } = useApp();
   return (
@@ -73,9 +75,25 @@ export function Sidebar() {
         ))}
       </nav>
       <span className="nav-label community-label">JUNTOS, MAIS FORTES</span>
-      <button className="nav-item" onClick={() => setModal("friends")}>
+      <button
+        className="nav-item"
+        onClick={() => {
+          setMobile(false);
+          setModal("inbox");
+        }}
+      >
+        <Inbox size={19} />
+        Treinos recebidos
+      </button>
+      <button
+        className="nav-item"
+        onClick={() => {
+          setMobile(false);
+          setModal("groups");
+        }}
+      >
         <Users size={19} />
-        Meus amigos<span className="soon">EM BREVE</span>
+        Grupos de treino
       </button>
       <div className="sidebar-bottom">
         <div className="motivation">

@@ -1,8 +1,13 @@
+import { Loading } from "./Loading";
 import { Access } from "./Access";
 import { useEffect, useState, type ReactNode } from "react";
-import { loadAccount, request, sessionKey } from "../../services/api";
+import {
+  loadAccount,
+  sessionKey,
+  type ProfileResponse,
+} from "../../services/api";
 import { logout } from "../../services/auth";
-import { setCatalog, type Catalog } from "../../data/workouts";
+import { setCatalog } from "../../data/workouts";
 import { AccountContext, type Account } from "../../state/Account";
 import { styled } from "styled-components";
 const Message = styled.main`
@@ -18,23 +23,21 @@ export function Session({ children }: { children: ReactNode }) {
       ? null
       : undefined,
   );
+  const [initial, setInitial] = useState<ProfileResponse>();
+  const [stage, setStage] = useState<1 | 2>(1);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
     const token = sessionStorage.getItem(sessionKey);
-    if (!token) return;
+    if (!token || account !== undefined) return;
     async function start(token: string) {
-      const user = await loadAccount(token);
-      const catalog = await request<Catalog>(
-        "/catalogo",
-        "GET",
-        undefined,
-        token,
-      );
+      const { user, catalog } = await loadAccount(token, initial, () => {
+        if (active) setStage(2);
+      });
       if (!active) return;
       setCatalog(catalog);
 
-      if (active) setAccount(user);
+      setAccount(user);
     }
     start(token).catch((error) => {
       if (!active) return;
@@ -46,29 +49,29 @@ export function Session({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
-  if (account === null) return <Access />;
+  }, [initial, account]);
+  if (account === null)
+    return (
+      <Access
+        onLogin={({ perfil, catalogo }) => {
+          setInitial(perfil ? { ...perfil, catalogo } : undefined);
+          setAccount(undefined);
+        }}
+      />
+    );
+  if (account === undefined && !failed) return <Loading stage={stage} />;
   if (account === undefined)
     return (
       <Message role="status">
-        {failed ? (
-          <>
-            Não foi possível carregar o Super Treinos.
-            <br />
-            <button
-              className="button primary"
-              onClick={() => location.reload()}
-            >
-              Tentar novamente
-            </button>
-            {sessionStorage.getItem(sessionKey) && (
-              <button className="button secondary" onClick={logout}>
-                Sair
-              </button>
-            )}
-          </>
-        ) : (
-          "Carregando treinos…"
+        Não foi possível carregar o Super Treinos.
+        <br />
+        <button className="button primary" onClick={() => location.reload()}>
+          Tentar novamente
+        </button>
+        {sessionStorage.getItem(sessionKey) && (
+          <button className="button secondary" onClick={logout}>
+            Sair
+          </button>
         )}
       </Message>
     );

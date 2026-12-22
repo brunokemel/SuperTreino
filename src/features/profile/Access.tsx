@@ -1,12 +1,19 @@
+import { Loading } from "./Loading";
 import { Logo } from "../../components/ui/Logo";
 import { useState } from "react";
 import { login } from "../../services/auth";
 import { LoginPage } from "./Access.styles";
 import { UserRound, LockKeyhole, Eye, EyeOff, ArrowRight } from "lucide-react";
-export function Access() {
+export function Access({
+  onLogin,
+}: {
+  onLogin: (result: Awaited<ReturnType<typeof login>>) => void;
+}) {
+  const [username, setUsername] = useState("");
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  if (busy) return <Loading stage={0} />;
   return (
     <LoginPage>
       <section>
@@ -20,9 +27,11 @@ export function Access() {
             setBusy(true);
             setMessage("");
             try {
-              await login(
-                String(data.get("login")).trim(),
-                String(data.get("password")),
+              onLogin(
+                await login(
+                  String(data.get("login")).trim(),
+                  String(data.get("password")),
+                ),
               );
             } catch (error) {
               const code = error instanceof Error ? error.message : "";
@@ -46,6 +55,8 @@ export function Access() {
               <input
                 placeholder="Seu usuário"
                 name="login"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
                 required
                 autoComplete="username"
                 autoCapitalize="none"

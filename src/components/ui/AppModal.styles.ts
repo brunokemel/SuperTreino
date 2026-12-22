@@ -39,6 +39,26 @@ export const ModalContainer = styled.div`
     margin-top: 12px;
     margin-bottom: 9px;
   }
+  .modal details {
+    margin-top: 14px;
+    padding: 14px;
+    background: white;
+    border: 1px solid #dde4d3;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+  }
+  .modal summary {
+    cursor: pointer;
+    font-weight: 650;
+    font-size: 14px;
+  }
+  .modal .edit-list p {
+    color: #484e43;
+    overflow-wrap: anywhere;
+  }
+  .modal p[role="alert"] {
+    color: #ab3b18;
+  }
   .modal h3 {
     font-size: 17px;
     margin: 16px 0;

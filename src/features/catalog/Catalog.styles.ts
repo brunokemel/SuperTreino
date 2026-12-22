@@ -87,6 +87,27 @@ export const CatalogContainer = styled.div`
     overflow: hidden;
     background: #293023;
   }
+  .catalog-image img.loading {
+    background: linear-gradient(105deg, #eceee9 30%, #fafbf9 48%, #eceee9 66%)
+      100% 0 / 300% 100%;
+    color: transparent;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: catalogShine 1.6s linear infinite;
+    }
+  }
+  @keyframes catalogShine {
+    to {
+      background-position: 0 0;
+    }
+  }
+  .catalog-image small {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: #555;
+    background: #f1f2ef;
+  }
   .catalog-image::after {
     content: "";
     position: absolute;

@@ -7,7 +7,8 @@ import { ExerciseForm } from "../../features/catalog/ExerciseForm";
 import { ReminderForm } from "../../features/reminders/ReminderForm";
 import { WorkoutEditor } from "../../features/workouts/WorkoutEditor";
 import { WorkoutSession } from "../../features/workouts/WorkoutSession";
-import { FriendsNotice } from "../../features/community/FriendsNotice";
+import { Groups } from "../../features/community/Groups";
+import { ShareWorkout, Inbox } from "../../features/community/Sharing";
 import { HelpContent } from "../../features/community/HelpContent";
 import { ModalContainer } from "./AppModal.styles";
 export function AppModal() {
@@ -43,7 +44,9 @@ export function AppModal() {
           {modal === "reminder" && <ReminderForm />}
           {modal === "edit" && <WorkoutEditor />}
           {modal === "workout" && <WorkoutSession />}
-          {modal === "friends" && <FriendsNotice />}
+          {modal === "groups" && <Groups />}
+          {modal === "share" && <ShareWorkout />}
+          {modal === "inbox" && <Inbox />}
           {modal === "help" && <HelpContent />}
         </section>
       </div>

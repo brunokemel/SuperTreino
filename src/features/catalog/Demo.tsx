@@ -3,6 +3,21 @@ import { CirclePlay, ExternalLink, X } from "lucide-react";
 import type { Exercise } from "../../types";
 import { Viewer, Launch } from "./Demo.styles";
 
+function Cover({ exercise }: { exercise: Exercise }) {
+  const [state, setState] = useState("loading");
+  if (state === "error") return <small>Imagem indisponível</small>;
+  return (
+    <img
+      src={exercise.image}
+      alt={exercise.name}
+      loading="lazy"
+      className={state}
+      onLoad={() => setState("ready")}
+      onError={() => setState("error")}
+    />
+  );
+}
+
 export function Demo({
   exercise: e,
   cover = false,
@@ -13,8 +28,7 @@ export function Demo({
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
-  if (!e.demo)
-    return cover ? <img src={e.image} alt={e.name} loading="lazy" /> : null;
+  if (!e.demo) return cover ? <Cover key={e.image} exercise={e} /> : null;
   return (
     <>
       <Launch
@@ -27,7 +41,7 @@ export function Demo({
           ref.current?.showModal();
         }}
       >
-        {cover && <img src={e.image} loading="lazy" alt={e.name} />}
+        {cover && <Cover key={e.image} exercise={e} />}
         <span>
           <CirclePlay size={18} /> Ver execução
         </span>

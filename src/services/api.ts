@@ -1,3 +1,4 @@
+import type { Catalog } from "../data/workouts";
 import type { Profile, Account } from "../state/Account";
 export const base =
   (import.meta.env.VITE_API_URL || "").replace(/\/$/, "") + "/api/v1/treinos";
@@ -28,13 +29,33 @@ export async function request<T>(
   if (!response.ok) throw Error(String(response.status));
   return response.json();
 }
-export async function loadAccount(token: string): Promise<Account> {
-  const { id, login, nome, versao, dados } = await request<
-    Account & { nome: string }
-  >("/perfil", "GET", undefined, token);
+export type ProfileResponse = Pick<
+  Account,
+  "id" | "login" | "versao" | "dados"
+> & { nome: string; catalogo?: Catalog };
+export async function loadAccount(
+  token: string,
+  initial?: ProfileResponse,
+  onCatalog?: () => void,
+) {
+  const { id, login, nome, versao, dados, catalogo } =
+    initial ??
+    (await request<ProfileResponse>(
+      "/perfil?inicio=1",
+      "GET",
+      undefined,
+      token,
+    ));
   if (!id || !login || !Number.isInteger(versao))
     throw Error("Perfil inválido");
-  return { id, login, initialName: nome, versao, dados, token };
+  // Compatibilidade com a API anterior durante a publicação.
+  if (!catalogo) onCatalog?.();
+  const catalog =
+    catalogo ?? (await request<Catalog>("/catalogo", "GET", undefined, token));
+  return {
+    user: { id, login, initialName: nome, versao, dados, token },
+    catalog,
+  };
 }
 export async function profileRequest(
   token: string,
