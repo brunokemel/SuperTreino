@@ -1,0 +1,105 @@
+import {
+  ArrowRight,
+  Bell,
+  BookOpen,
+  ChevronDown,
+  CircleHelp,
+  Dumbbell,
+  Flame,
+  LayoutDashboard,
+  Settings2,
+  TrendingUp,
+  Users,
+  Zap,
+} from "lucide-react";
+import { useApp } from "../../state/AppContext";
+import { SidebarContainer } from "./Sidebar.styles";
+export function Sidebar() {
+  const { page, name, reminders, setModal, mobile, navigate } = useApp();
+  return (
+    <SidebarContainer className={mobile ? "open" : ""}>
+      <a
+        className="brand"
+        href="#"
+        onClick={(e) => {
+          e.preventDefault();
+          navigate("Visão geral");
+        }}
+      >
+        <span className="brand-icon">
+          <Dumbbell size={25} />
+        </span>
+        <span>
+          SUPER<span className="brand-light">TREINOS</span>
+          <small>SEU PRÓXIMO NÍVEL.</small>
+        </span>
+      </a>
+      <div className="workspace">
+        <span className="workspace-icon">
+          <Zap size={19} />
+        </span>
+        <div>
+          Meu espaço<small>Seu foco começa aqui</small>
+        </div>
+        <ChevronDown size={15} />
+      </div>
+      <span className="nav-label">PRINCIPAL</span>
+      <nav>
+        {[
+          { name: "Visão geral", icon: LayoutDashboard },
+          { name: "Meus treinos", icon: Dumbbell },
+          { name: "Catálogo", icon: BookOpen },
+          { name: "Minha evolução", icon: TrendingUp },
+          { name: "Lembretes", icon: Bell },
+        ].map(({ name: label, icon: Icon }) => (
+          <button
+            key={label}
+            className={page === label ? "nav-item active" : "nav-item"}
+            onClick={() => navigate(label)}
+          >
+            <Icon size={19} />
+            {label}
+            {label === "Lembretes" && (
+              <span className="nav-count">
+                {reminders.filter((r) => r.active).length}
+              </span>
+            )}
+          </button>
+        ))}
+      </nav>
+      <span className="nav-label community-label">JUNTOS, MAIS FORTES</span>
+      <button className="nav-item" onClick={() => setModal("friends")}>
+        <Users size={19} />
+        Meus amigos<span className="soon">EM BREVE</span>
+      </button>
+      <div className="sidebar-bottom">
+        <div className="motivation">
+          <span>
+            <Flame size={19} /> UM DIA DE CADA VEZ
+          </span>
+          <p>
+            A única competição é com
+            <br />
+            quem você foi ontem.
+          </p>
+          <div className="mini-line" />
+        </div>
+        <button className="nav-item" onClick={() => setModal("help")}>
+          <CircleHelp size={19} />
+          Precisa de ajuda?
+          <ArrowRight size={16} />
+        </button>
+        <button className="profile" onClick={() => setModal("login")}>
+          <span className="avatar">
+            {(name || "A").slice(0, 1).toUpperCase()}
+          </span>
+          <span>
+            {name || "Atleta"}
+            <small>{name ? "Meu perfil" : "Modo demonstração"}</small>
+          </span>
+          <Settings2 size={18} />
+        </button>
+      </div>
+    </SidebarContainer>
+  );
+}

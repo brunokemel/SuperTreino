@@ -1,0 +1,223 @@
+import { styled } from "styled-components";
+
+export const CatalogContainer = styled.div`
+  margin-top: 32px;
+  .catalog-controls {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #e4e8dc;
+    border-radius: 5px;
+    background: white;
+    padding: 10px 12px;
+    max-width: 330px;
+    flex: 1;
+    color: #a3ad94;
+  }
+  .search-box:focus-within {
+    border-color: #dc9b74;
+  }
+  .search-box svg {
+    flex-shrink: 0;
+    width: 15px;
+  }
+  .search-box input {
+    border: none;
+    outline: none;
+    font-size: 9px;
+    width: 100%;
+    background: transparent;
+    color: #525e45;
+  }
+  .search-box input::placeholder {
+    color: #aab19e;
+  }
+  .filter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .filter-tabs button {
+    font-size: 9px;
+    padding: 8px 10px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #9da58f;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .filter-tabs button:hover {
+    color: #c67545;
+  }
+  .filter-tabs button.selected {
+    background: #f7eadd;
+    color: #bb7449;
+    border-color: #f0ddc9;
+  }
+  .catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .catalog-card {
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1px solid #e4e8db;
+    background: white;
+    transition:
+      box-shadow 0.2s,
+      transform 0.2s;
+  }
+  .catalog-card:hover {
+    box-shadow: 0 7px 20px #29371e0b;
+    transform: translateY(-3px);
+  }
+  .catalog-image {
+    position: relative;
+    height: 146px;
+    overflow: hidden;
+    background: #293023;
+  }
+  .catalog-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, #111d1370, transparent 60%);
+    pointer-events: none;
+  }
+  .catalog-image img {
+    width: 100%;
+    height: 100%;
+    filter: saturate(0.5);
+    transition: transform 0.4s;
+  }
+  .catalog-card:hover img {
+    transform: scale(1.045);
+  }
+  .catalog-image > span {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    z-index: 1;
+    font-size: 8px;
+    color: #f4f3df;
+    background: #26352299;
+    border: 1px solid #c2cba52e;
+    padding: 4px 8px;
+    border-radius: 3px;
+    backdrop-filter: blur(10px);
+  }
+  .catalog-image button {
+    position: absolute;
+    right: 11px;
+    top: 11px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    color: white;
+    background: #17201355;
+    border: 1px solid #fff4;
+    backdrop-filter: blur(8px);
+  }
+  .catalog-image button:hover {
+    background: #f46b35;
+    border-color: #f46b35;
+  }
+  .catalog-card-body {
+    padding: 14px 14px 13px;
+  }
+  .catalog-card-body > span {
+    font-size: 6px;
+    letter-spacing: 1.1px;
+    color: #a5ad96;
+  }
+  .catalog-card-body h3 {
+    font-size: 11px;
+    letter-spacing: -0.2px;
+    font-weight: 600;
+    margin-top: 6px;
+    min-height: 30px;
+    line-height: 1.4;
+  }
+  .catalog-card-body > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin-top: 10px;
+    color: #adb59d;
+    font-size: 8px;
+  }
+  .catalog-card-body i {
+    font-style: normal;
+    margin: 0 4px;
+  }
+  .catalog-card-body svg {
+    color: #aa9272;
+    width: 13px;
+  }
+  .catalog-hint {
+    color: #929c83;
+    font-size: 11px;
+    margin-top: 20px;
+    line-height: 1.8;
+  }
+  @media (min-width: 1450px) {
+    .catalog-image {
+      height: 173px;
+    }
+    .catalog-card-body h3 {
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 1100px) {
+    .catalog-controls {
+      flex-wrap: wrap;
+      gap: 11px;
+    }
+    .search-box {
+      min-width: 220px;
+    }
+    .catalog-grid {
+      gap: 11px;
+    }
+    .catalog-image {
+      height: 125px;
+    }
+    .catalog-card-body {
+      padding: 12px 10px;
+    }
+  }
+  @media (max-width: 600px) {
+    margin-top: 28px;
+    .catalog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .catalog-image {
+      height: 140px;
+    }
+    .search-box {
+      max-width: none;
+      flex-basis: 100%;
+    }
+    .filter-tabs {
+      gap: 2px;
+    }
+    .filter-tabs button {
+      padding: 7px 9px;
+    }
+  }
+`;
