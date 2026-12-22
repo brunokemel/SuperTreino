@@ -39,6 +39,31 @@ export const ModalContainer = styled.div`
     margin-top: 12px;
     margin-bottom: 9px;
   }
+  .copy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+  }
+  .copy-actions button {
+    flex: 1 1 auto;
+  }
+  .modal .copy-preview {
+    background: #fff3e9;
+    border-radius: 12px;
+    padding: 16px;
+    gap: 10px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .copy-preview ul {
+    list-style: none;
+    padding: 0;
+    line-height: 1.8;
+  }
+  .modal .copy-preview p {
+    color: #564b41;
+  }
   .modal details {
     margin-top: 14px;
     padding: 14px;

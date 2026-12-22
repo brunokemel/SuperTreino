@@ -1,6 +1,6 @@
 import type { Exercise } from "../../types";
 import type { Profile } from "../../state/Account";
-import { gym, initialExercises } from "../../data/workouts";
+import { gym, initialExercises, days } from "../../data/workouts";
 
 type SharedExercise = Omit<Exercise, "image" | "demo" | "source">;
 export type SharedWorkout = { title: string; exercises: SharedExercise[] };
@@ -73,4 +73,14 @@ export function importWorkout(
       i === day ? workout.title : title,
     ),
   };
+}
+
+export type SharedWeek = Partial<Record<number, SharedWorkout>>;
+
+// Acumula o catálogo a cada dia e salva a semana inteira numa única revisão.
+export function importWeek(current: Schedule, week: SharedWeek) {
+  return days.reduce((schedule, _, i) => {
+    const workout = week[i];
+    return workout ? importWorkout(schedule, i, workout) : schedule;
+  }, current);
 }

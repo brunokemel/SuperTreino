@@ -3,7 +3,12 @@ import { Send } from "lucide-react";
 import { useApp } from "../../state/AppContext";
 import { days } from "../../data/workouts";
 import { request } from "../../services/api";
-import { importWorkout, snapshot, type SharedWorkout } from "./workoutCopy";
+import {
+  importWeek,
+  snapshot,
+  type SharedWorkout,
+  type SharedWeek,
+} from "./workoutCopy";
 
 const path = "/compartilhamentos";
 type Received = {
@@ -156,6 +161,11 @@ export function Inbox() {
             </select>
           </label>
           <ImportForm
+            week={Object.fromEntries(
+              items
+                .filter((row) => row.login === item.login)
+                .map((row) => [row.dia, row.treino]),
+            )}
             key={item.id}
             workout={item.treino}
             initialDay={item.dia}
@@ -196,55 +206,139 @@ export function ImportForm({
   workout,
   initialDay,
   busy,
+  week,
+  room = false,
 }: {
-  workout: SharedWorkout;
+  workout?: SharedWorkout;
   initialDay: number;
   busy: boolean;
+  week: SharedWeek;
+  room?: boolean;
 }) {
   const app = useApp();
   const [day, setDay] = useState(initialDay);
+  const [mode, setMode] = useState<"day" | "week" | null>(null);
+  const published = days.flatMap((_, i) => (week[i] ? [i] : []));
+  if (!published.length) return null;
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const result = importWorkout(
-          { ...app, exercises: app.storedExercises },
-          day,
-          workout,
-        );
-        app.setExercises(result.exercises);
-        app.setPlan(result.plan);
-        app.setPrescriptions(result.prescriptions);
-        app.setWorkoutTitles(result.workoutTitles);
-        app.setDay(day);
-        app.setCompleted([]);
-        app.setModal(null);
-        app.setNotice("Treino importado para " + days[day].name + ".");
-      }}
-    >
-      <div className="edit-list">
-        {workout.exercises.map((e) => (
-          <p key={e.id}>
-            <strong>{e.name}</strong> · {e.equipment} · {e.sets} × {e.reps}
-          </p>
-        ))}
-      </div>
-      <label>
-        Dia de destino
-        <select value={day} onChange={(e) => setDay(Number(e.target.value))}>
-          {days.map((d, i) => (
-            <option key={i} value={i}>
-              {d.name} · {app.workoutTitles[i]}
-            </option>
+    <>
+      {!room && workout && (
+        <div className="edit-list">
+          {workout.exercises.map((e) => (
+            <p key={e.id}>
+              <strong>{e.name}</strong> · {e.equipment} · {e.sets} × {e.reps}
+            </p>
           ))}
-        </select>
-      </label>
-      <p>
-        Isso substitui “{app.workoutTitles[day]}” apenas em {days[day].name}.
-      </p>
-      <button className="button primary" disabled={busy}>
-        Substituir treino e importar
-      </button>
-    </form>
+        </div>
+      )}
+      <div className="copy-actions">
+        {workout && (
+          <button
+            className="button primary"
+            aria-expanded={mode === "day"}
+            onClick={() => setMode(mode === "day" ? null : "day")}
+          >
+            Pegar treino
+          </button>
+        )}
+        <button
+          className="button secondary"
+          aria-expanded={mode === "week"}
+          onClick={() => setMode(mode === "week" ? null : "week")}
+        >
+          Usar como treino principal
+        </button>
+      </div>
+      {mode && (
+        <form
+          className="copy-preview"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const whole = mode === "week";
+            if (!whole && !workout) return;
+            const result = importWeek(
+              { ...app, exercises: app.storedExercises },
+              whole ? week : { [day]: workout },
+            );
+            app.setExercises(result.exercises);
+            app.setPlan(result.plan);
+            app.setPrescriptions(result.prescriptions);
+            app.setWorkoutTitles(result.workoutTitles);
+            app.setDay(
+              whole
+                ? published.includes(initialDay)
+                  ? initialDay
+                  : published[0]
+                : day,
+            );
+            app.setCompleted([]);
+            app.setSeconds(0);
+            app.setModal(null);
+            app.setNotice(
+              whole
+                ? "Rotina principal atualizada."
+                : "Treino importado para " + days[day].name + ".",
+            );
+          }}
+        >
+          {mode === "week" ? (
+            <>
+              <strong>Revisar treino principal</strong>
+              <p>
+                Estes dias serão substituídos. Os demais dias e seu histórico
+                serão mantidos. A cópia não acompanha futuras edições.
+              </p>
+              <ul>
+                {published.map((i) => (
+                  <li key={i}>
+                    <b>{days[i].short}</b> · {app.workoutTitles[i]} →{" "}
+                    {week[i]?.title} ({week[i]?.exercises.length} exercícios)
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <>
+              <label>
+                Dia de destino
+                <select
+                  value={day}
+                  onChange={(e) => setDay(Number(e.target.value))}
+                >
+                  {days.map((d, i) => (
+                    <option key={i} value={i}>
+                      {d.name} · {app.workoutTitles[i]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p>
+                Isso substitui “{app.workoutTitles[day]}” apenas em{" "}
+                {days[day].name}.
+              </p>
+            </>
+          )}
+          <button
+            className="button primary"
+            disabled={
+              busy ||
+              app.sync.status === "conflict" ||
+              app.sync.status === "error"
+            }
+          >
+            {mode === "week"
+              ? "Confirmar treino principal"
+              : "Substituir treino e importar"}
+          </button>
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => setMode(null)}
+          >
+            Cancelar
+          </button>
+        </form>
+      )}
+    </>
   );
 }

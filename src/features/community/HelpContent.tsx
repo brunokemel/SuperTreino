@@ -22,8 +22,10 @@ export function HelpContent() {
         <Users size={20} />
         <p>
           <strong>Treine com outras pessoas</strong>Em “Editar divisão”, escolha
-          “Compartilhar treino” e informe o usuário. Em “Grupos de treino”,
-          crie um grupo ou entre com um código. Confira o dia antes de importar.
+          “Compartilhar treino” e informe o usuário. Em “Grupos de treino”, crie
+          um grupo ou entre com um código. Selecione o dia para comentar. “Pegar
+          treino” copia um dia. “Usar como treino principal” copia os dias
+          publicados após sua confirmação.
         </p>
       </div>
       <div className="help-item">

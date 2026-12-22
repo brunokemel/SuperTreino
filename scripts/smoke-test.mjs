@@ -110,7 +110,11 @@ test("divisão carregada da API e tema", () => {
   for (const day of defaults.days) assert.ok(html.includes(day.title));
   assert.ok(css.includes("#f46b35"));
 });
-test("perfil mantém personalização, séries e histórico", () => {
+test("perfil mantém personalização, séries e histórico", (t) => {
+  t.mock.timers.enable({
+    apis: ["Date"],
+    now: new Date(2026, 11, 21, 12).getTime(),
+  });
   const dados = {
     ...defaults,
     name: "Ana",
@@ -176,7 +180,11 @@ test("compartilha só o treino e importa sem alterar o catálogo ou outros dias"
   assert.deepEqual(importWorkout(result, 1, copy), result);
 });
 
-test("menu, envio, grupos e telas de carregamento", async () => {
+test("menu, envio, grupos e telas de carregamento", async (t) => {
+  t.mock.timers.enable({
+    apis: ["Date"],
+    now: new Date(2026, 11, 21, 12).getTime(),
+  });
   const { Loading } = await server.ssrLoadModule(
     "/src/features/profile/Loading.tsx",
   );
@@ -240,4 +248,64 @@ test("login completo usa uma requisição e a API antiga mantém o fallback", as
     "catalogo",
     "perfil?inicio=1",
   ]);
+});
+
+test("semana do grupo mantém dias ausentes e séries independentes no mesmo exercício", async () => {
+  const { importWeek, snapshot } = await server.ssrLoadModule(
+    "/src/features/community/workoutCopy.ts",
+  );
+  const current = {
+    ...defaults,
+    workoutTitles: ["A", "B", "C", "D", "E"],
+    prescriptions: { "0:1": { sets: 4 } },
+  };
+  const custom = { ...exercise, id: 72, name: "Remada adaptada" };
+  const week = {
+    1: snapshot("Costas", [custom]),
+    4: snapshot("Misto", [{ ...custom, sets: 2, reps: "15" }, exercise]),
+  };
+  const result = importWeek(current, week);
+  assert.deepEqual(result.workoutTitles, ["A", "Costas", "C", "D", "Misto"]);
+  assert.equal(result.exercises.length, 2);
+  const [id] = result.plan[1];
+  assert.deepEqual(result.plan[4], [id, 1]);
+  assert.deepEqual(result.prescriptions["1:" + id], { sets: 4, reps: "10" });
+  assert.deepEqual(result.prescriptions["4:" + id], { sets: 2, reps: "15" });
+  assert.deepEqual(result.plan[0], [1]);
+  assert.deepEqual(result.prescriptions["0:1"], { sets: 4 });
+  assert.deepEqual(current.plan[1], []);
+});
+
+test("sala abre no dia local, permite descanso, comentários e cópia da semana", async (t) => {
+  const { weekday } = await server.ssrLoadModule("/src/data/workouts.ts");
+  const { Room } = await server.ssrLoadModule(
+    "/src/features/community/Room.tsx",
+  );
+  for (let i = 0; i < 7; i++)
+    assert.equal(weekday(new Date(2026, 11, 21 + i, 0, 1)), i);
+  t.mock.timers.enable({
+    apis: ["Date"],
+    now: new Date(2026, 11, 22, 12).getTime(),
+  });
+  const group = {
+    id: "1",
+    login: "atleta",
+    membros: ["bia"],
+    treinos: { 1: { title: "Quadríceps", exercises: [exercise] } },
+  };
+  const show = (day) =>
+    render(() =>
+      React.createElement(Room, { group, day, busy: false, setDay: () => {} }),
+    ).html;
+  const html = show(weekday());
+  assert.match(html, /Quadríceps/);
+  assert.match(html, /aria-current="date" aria-pressed="true"/);
+  assert.match(html, /Pegar treino/);
+  assert.match(html, /Usar como treino principal/);
+  assert.match(html, /Enviar comentário/);
+  assert.match(html.replaceAll("<!-- -->", ""), /@bia/);
+  const sunday = show(6);
+  assert.match(sunday, /Dia de descanso/);
+  assert.doesNotMatch(sunday, /Pegar treino/);
+  assert.match(sunday, /Usar como treino principal/);
 });

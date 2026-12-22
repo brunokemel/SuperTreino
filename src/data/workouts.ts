@@ -7,6 +7,10 @@ type Catalog = {
   plan: number[][];
   reminders: Reminder[];
 };
+// O calendário local começa em domingo, a divisão de treinos começa em segunda.
+export function weekday(date = new Date()) {
+  return (date.getDay() + 6) % 7;
+}
 export let initialExercises: Exercise[] = [];
 export let groups: string[] = [];
 export let days: Day[] = [];

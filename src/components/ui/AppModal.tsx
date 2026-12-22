@@ -25,11 +25,15 @@ export function AppModal() {
       >
         <section
           ref={dialogRef}
-          className={`modal ${modal === "workout" || modal === "edit" ? "wide-modal" : ""}`}
+          className={`modal ${modal === "workout" || modal === "edit" || modal === "groups" ? "wide-modal" : ""}`}
           role="dialog"
           aria-modal="true"
           aria-label={
-            modal === "login" ? "Acessar Super Treinos" : "Configurar treino"
+            modal === "groups"
+              ? "Grupos de treino"
+              : modal === "login"
+                ? "Acessar Super Treinos"
+                : "Configurar treino"
           }
         >
           <button

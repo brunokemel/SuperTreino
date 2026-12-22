@@ -7,6 +7,7 @@ import {
   days,
   defaultPlan,
   defaultReminders,
+  weekday,
   withMedia,
 } from "../data/workouts";
 const normalize = (text: string) =>
@@ -50,7 +51,10 @@ export function useAppState() {
     reminders,
     history,
   });
-  const [day, setDay] = useState(0);
+  const [day, setDay] = useState(() => {
+    const today = weekday();
+    return today < days.length ? today : 0;
+  });
   const [filter, setFilter] = useState("Todos");
   const [query, setQuery] = useState("");
   const [modal, setModal] = useState<
