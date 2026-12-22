@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useApp } from "../../state/AppContext";
-import { gym } from "../../data/workouts";
+import { groups, gym } from "../../data/workouts";
 export function ExerciseForm() {
   const {
     exercises,
@@ -34,6 +34,7 @@ export function ExerciseForm() {
           if (!customName.trim() || !customReps.trim() || !equipment.trim())
             return;
           const exercise = {
+            ...editingExercise,
             id: editingExercise?.id || Date.now(),
             name: customName.trim(),
             group: customGroup,
@@ -84,16 +85,7 @@ export function ExerciseForm() {
             value={customGroup}
             onChange={(e) => setCustomGroup(e.target.value)}
           >
-            {[
-              "Peito",
-              "Tríceps",
-              "Quadríceps",
-              "Costas",
-              "Bíceps",
-              "Posterior",
-              "Panturrilha",
-              "Ombros",
-            ].map((g) => (
+            {[...groups].map((g) => (
               <option key={g}>{g}</option>
             ))}
           </select>

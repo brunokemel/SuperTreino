@@ -6,6 +6,8 @@ export type Exercise = {
   sets: number;
   reps: string;
   image: string;
+  demo?: string;
+  source?: string;
 };
 export type Reminder = {
   id: number;

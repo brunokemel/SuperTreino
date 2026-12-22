@@ -1,3 +1,4 @@
+import { Demo } from "../catalog/Demo";
 import { Check, Dumbbell, Timer } from "lucide-react";
 import { useApp } from "../../state/AppContext";
 export function WorkoutSession() {
@@ -35,28 +36,30 @@ export function WorkoutSession() {
       </div>
       <div className="live-exercises">
         {todayExercises.map((e) => (
-          <button
-            className={`live-row ${completed.includes(e.id) ? "done" : ""}`}
-            key={e.id}
-            onClick={() =>
-              setCompleted(
-                completed.includes(e.id)
-                  ? completed.filter((id) => id !== e.id)
-                  : [...completed, e.id],
-              )
-            }
-          >
-            <span className="check-box">
-              {completed.includes(e.id) && <Check size={17} />}
-            </span>
-            <div>
-              <strong>{e.name}</strong>
-              <small>
-                {e.sets} séries × {e.reps} repetições
-              </small>
-            </div>
-            <Dumbbell size={20} />
-          </button>
+          <div key={e.id}>
+            <button
+              className={`live-row ${completed.includes(e.id) ? "done" : ""}`}
+              onClick={() =>
+                setCompleted(
+                  completed.includes(e.id)
+                    ? completed.filter((id) => id !== e.id)
+                    : [...completed, e.id],
+                )
+              }
+            >
+              <span className="check-box">
+                {completed.includes(e.id) && <Check size={17} />}
+              </span>
+              <div>
+                <strong>{e.name}</strong>
+                <small>
+                  {e.sets} séries × {e.reps} repetições
+                </small>
+              </div>
+              <Dumbbell size={20} />
+            </button>
+            <Demo exercise={e} />
+          </div>
         ))}
       </div>
       <button

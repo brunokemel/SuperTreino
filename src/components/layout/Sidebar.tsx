@@ -1,3 +1,4 @@
+import { Avatar } from "../../features/profile/Avatar";
 import {
   ArrowRight,
   Bell,
@@ -15,7 +16,16 @@ import {
 import { useApp } from "../../state/AppContext";
 import { SidebarContainer } from "./Sidebar.styles";
 export function Sidebar() {
-  const { page, name, reminders, setModal, mobile, navigate } = useApp();
+  const {
+    page,
+    name,
+    profileId,
+    variants,
+    reminders,
+    setModal,
+    mobile,
+    navigate,
+  } = useApp();
   return (
     <SidebarContainer className={mobile ? "open" : ""}>
       <a
@@ -90,9 +100,7 @@ export function Sidebar() {
           <ArrowRight size={16} />
         </button>
         <button className="profile" onClick={() => setModal("login")}>
-          <span className="avatar">
-            {(name || "A").slice(0, 1).toUpperCase()}
-          </span>
+          <Avatar identity={profileId || name} variant={variants[profileId]} />{" "}
           <span>
             {name || "Atleta"}
             <small>{name ? "Meu perfil" : "Modo demonstração"}</small>

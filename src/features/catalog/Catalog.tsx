@@ -1,6 +1,7 @@
+import { Demo } from "./Demo";
 import { ArrowRight, Pencil, Plus, Search } from "lucide-react";
 import { useApp } from "../../state/AppContext";
-import { days } from "../../data/workouts";
+import { groups, days } from "../../data/workouts";
 import { CatalogContainer } from "./Catalog.styles";
 export function Catalog() {
   const {
@@ -30,7 +31,16 @@ export function Catalog() {
                 {exercises.length} EXERCÍCIOS
               </span>
             </h2>
-            <p>Novas possibilidades para o seu treino.</p>
+            <p>
+              Demonstrações por{" "}
+              <a
+                href="https://www.strengthlog.com/exercise-directory/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <u>StrengthLog</u>
+              </a>
+            </p>
           </div>
           {page === "Visão geral" ? (
             <button
@@ -64,16 +74,7 @@ export function Catalog() {
             />
           </label>
           <div className="filter-tabs">
-            {[
-              "Todos",
-              "Peito",
-              "Costas",
-              "Quadríceps",
-              "Ombros",
-              ...(page === "Catálogo"
-                ? ["Tríceps", "Bíceps", "Posterior", "Panturrilha"]
-                : []),
-            ].map((f) => (
+            {["Todos", ...groups].map((f) => (
               <button
                 className={filter === f ? "selected" : ""}
                 key={f}
@@ -88,9 +89,10 @@ export function Catalog() {
           {shown.slice(0, page === "Visão geral" ? 4 : undefined).map((e) => (
             <article className="catalog-card" key={e.id}>
               <div className="catalog-image">
-                <img src={e.image} alt={e.name} loading="lazy" />
+                <Demo exercise={e} cover />
                 <span>{e.group}</span>
                 <button
+                  className="add"
                   aria-label={`Adicionar ${e.name} ao treino`}
                   onClick={() => {
                     if (plan[day].includes(e.id)) {

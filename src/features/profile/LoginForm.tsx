@@ -1,22 +1,58 @@
+import { Avatar, jerseys, profileKey } from "./Avatar";
 import { useState } from "react";
-import { ArrowRight, Dumbbell, LogOut } from "lucide-react";
+import { ArrowRight, LogOut } from "lucide-react";
 import { useApp } from "../../state/AppContext";
 export function LoginForm() {
-  const { name, setName, setModal, setNotice } = useApp();
-  const [loginName, setLoginName] = useState("");
-  const [loginEmail, setLoginEmail] = useState("");
+  const {
+    name,
+    setName,
+    profileId,
+    setProfileId,
+    variants,
+    setVariants,
+    setModal,
+    setNotice,
+  } = useApp();
+  const [loginName, setLoginName] = useState(name);
+  const [loginEmail, setLoginEmail] = useState(profileId);
+  const key = loginEmail.trim().toLowerCase();
+  const [choices, setChoices] = useState<Record<string, number>>({});
+  const variant = choices[key] ?? variants[key] ?? choices[""];
 
   return (
     <>
-      <div className="modal-brand">
-        <Dumbbell size={30} />
+      <Avatar identity={key || loginName} size={108} variant={variant} />
+      <div style={{ display: "flex", gap: 9, margin: "15px 0 22px" }}>
+        {jerseys.map((color, i) => (
+          <button
+            key={color}
+            aria-label={
+              "Camisa " +
+              ["laranja", "azul", "roxa", "verde", "rosa", "preta"][i]
+            }
+            aria-pressed={variant === i}
+            style={{
+              background: color,
+              border: "2px solid white",
+              borderRadius: "50%",
+              width: 27,
+              height: 27,
+              outline: variant === i ? "2px solid #222" : undefined,
+            }}
+            onClick={() => setChoices({ ...choices, [key]: i })}
+          />
+        ))}
       </div>
       <span className="eyebrow">SEU PRÓXIMO NÍVEL</span>
       <h2>{name ? "Seu espaço, seu ritmo." : "Bora fazer acontecer."}</h2>
-      <p>Acesse sua experiência local de demonstração.</p>
+      <p>Escolha a cor da camisa. O avatar é vinculado ao e-mail.</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          if (!loginName.trim()) return;
+          setProfileId(key);
+          if (variant !== undefined)
+            setVariants({ ...variants, [key]: variant });
           setName(loginName.trim());
           setModal(null);
           setNotice("Perfil local atualizado. Bora treinar!");
@@ -50,14 +86,20 @@ export function LoginForm() {
         </button>
       </form>
       <p className="form-note">
-        Sem autenticação real nesta etapa. Dados ficam neste navegador; contas e
-        sincronização dependem do backend.
+        Perfil local de demonstração. Os treinos ainda são compartilhados neste
+        navegador.{" "}
+        {key && (
+          <>
+            Arquivo do rosto <code>{profileKey(key)}.webp</code>
+          </>
+        )}
       </p>
       {name && (
         <button
           className="text-button"
           onClick={() => {
             setName("");
+            setProfileId("");
             setModal(null);
           }}
         >

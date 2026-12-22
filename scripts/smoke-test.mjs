@@ -39,6 +39,26 @@ after(async () => {
   await server.close();
 });
 
+test("catálogo salvo usa capas estáticas mesmo com nomes personalizados", async () => {
+  const { initialExercises } = await server.ssrLoadModule(
+    "/src/data/workouts.ts",
+  );
+  const exercise = initialExercises[1];
+  storage.set("st-catalog-version", "2");
+  storage.set(
+    "st-exercises",
+    JSON.stringify([{ ...exercise, name: "Meu supino", image: exercise.demo }]),
+  );
+  try {
+    const { html } = render(Catalog, { page: "Catálogo" });
+    assert.match(html, /src="\/capas\/2\.webp"/);
+    assert.match(html, /Meu supino/);
+    assert.doesNotMatch(html, /src="[^"]*\.gif/);
+  } finally {
+    storage.clear();
+  }
+});
+
 function render(Component = App, overrides = {}) {
   const sheet = new ServerStyleSheet();
   function Preview() {
@@ -125,4 +145,43 @@ test("completed workout history is restored from local storage", () => {
   );
   assert.ok(render(Progress).html.includes("Concluído"));
   storage.clear();
+});
+
+test("catálogo antigo mantém edições e exclusões e recebe as novas demonstrações uma vez", async () => {
+  storage.clear();
+  const { initialExercises } = await server.ssrLoadModule(
+    "/src/data/workouts.ts",
+  );
+  assert.equal(new Set(initialExercises.map((e) => e.demo)).size, 56);
+  assert.ok(
+    initialExercises.every(
+      (e) =>
+        e.demo?.startsWith("https://") &&
+        e.source?.startsWith("https://www.strengthlog.com/"),
+    ),
+  );
+  storage.set(
+    "st-exercises",
+    JSON.stringify([{ ...initialExercises[0], sets: 7, demo: undefined }]),
+  );
+  const catalog = () => render(Catalog, { page: "Catálogo" }).html;
+  const html = catalog();
+  assert.match(html, /Ver execução de Supino reto com barra/);
+  assert.match(html, /Elevação pélvica/);
+  assert.doesNotMatch(html, /Supino inclinado com halteres/);
+  assert.match(render(WorkoutEditor).html, /value="7"/);
+  storage.set("st-catalog-version", "2");
+  assert.doesNotMatch(catalog(), /Elevação pélvica/);
+  storage.clear();
+});
+test("avatar recupera a camisa do perfil e identifica a foto sem expor o e-mail no nome", async () => {
+  const { profileKey } = await server.ssrLoadModule(
+    "/src/features/profile/Avatar.tsx",
+  );
+  const id = "teste@example.org";
+  assert.equal(profileKey(id), profileKey(" TESTE@example.org "));
+  assert.notEqual(profileKey(id), profileKey("outra@example.org"));
+  const html = render(LoginForm, { profileId: id, variants: { [id]: 2 } }).html;
+  assert.ok(html.includes(profileKey(id)));
+  assert.match(html, /Camisa roxa" aria-pressed="true"/);
 });

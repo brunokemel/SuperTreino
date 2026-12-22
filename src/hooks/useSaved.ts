@@ -7,8 +7,15 @@ function read<T>(key: string, fallback: T): T {
     return fallback;
   }
 }
-export function useSaved<T>(key: string, fallback: T) {
-  const [value, setValue] = useState<T>(() => read(key, fallback));
+export function useSaved<T>(
+  key: string,
+  fallback: T,
+  migrate?: (saved: T) => T,
+) {
+  const [value, setValue] = useState<T>(() => {
+    const saved = read(key, fallback);
+    return migrate ? migrate(saved) : saved;
+  });
   useEffect(() => {
     try {
       localStorage.setItem(key, JSON.stringify(value));

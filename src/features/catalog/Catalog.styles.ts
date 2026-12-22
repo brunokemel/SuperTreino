@@ -3,6 +3,7 @@ import { styled } from "styled-components";
 export const CatalogContainer = styled.div`
   margin-top: 32px;
   .catalog-controls {
+    flex-wrap: wrap;
     display: flex;
     gap: 16px;
     align-items: center;
@@ -17,7 +18,7 @@ export const CatalogContainer = styled.div`
     border-radius: 5px;
     background: white;
     padding: 10px 12px;
-    max-width: 330px;
+    min-width: min(290px, 100%);
     flex: 1;
     color: #a3ad94;
   }
@@ -31,13 +32,13 @@ export const CatalogContainer = styled.div`
   .search-box input {
     border: none;
     outline: none;
-    font-size: 9px;
+    font-size: 12px;
     width: 100%;
     background: transparent;
     color: #525e45;
   }
   .search-box input::placeholder {
-    color: #aab19e;
+    color: #666;
   }
   .filter-tabs {
     display: flex;
@@ -46,11 +47,11 @@ export const CatalogContainer = styled.div`
     flex-wrap: wrap;
   }
   .filter-tabs button {
-    font-size: 9px;
+    font-size: 12px;
     padding: 8px 10px;
     background: transparent;
     border: 1px solid transparent;
-    color: #9da58f;
+    color: #535353;
     border-radius: 4px;
     white-space: nowrap;
   }
@@ -82,7 +83,7 @@ export const CatalogContainer = styled.div`
   }
   .catalog-image {
     position: relative;
-    height: 146px;
+    height: 205px;
     overflow: hidden;
     background: #293023;
   }
@@ -105,9 +106,9 @@ export const CatalogContainer = styled.div`
   .catalog-image > span {
     position: absolute;
     left: 12px;
-    bottom: 12px;
+    top: 12px;
     z-index: 1;
-    font-size: 8px;
+    font-size: 11px;
     color: #f4f3df;
     background: #26352299;
     border: 1px solid #c2cba52e;
@@ -115,7 +116,7 @@ export const CatalogContainer = styled.div`
     border-radius: 3px;
     backdrop-filter: blur(10px);
   }
-  .catalog-image button {
+  .catalog-image > .add {
     position: absolute;
     right: 11px;
     top: 11px;
@@ -131,7 +132,7 @@ export const CatalogContainer = styled.div`
     border: 1px solid #fff4;
     backdrop-filter: blur(8px);
   }
-  .catalog-image button:hover {
+  .catalog-image > .add:hover {
     background: #f46b35;
     border-color: #f46b35;
   }
@@ -139,12 +140,12 @@ export const CatalogContainer = styled.div`
     padding: 14px 14px 13px;
   }
   .catalog-card-body > span {
-    font-size: 6px;
+    font-size: 10px;
     letter-spacing: 1.1px;
     color: #a5ad96;
   }
   .catalog-card-body h3 {
-    font-size: 11px;
+    font-size: 15px;
     letter-spacing: -0.2px;
     font-weight: 600;
     margin-top: 6px;
@@ -158,7 +159,7 @@ export const CatalogContainer = styled.div`
     gap: 5px;
     margin-top: 10px;
     color: #adb59d;
-    font-size: 8px;
+    font-size: 11px;
   }
   .catalog-card-body i {
     font-style: normal;
@@ -184,6 +185,7 @@ export const CatalogContainer = styled.div`
   }
   @media (max-width: 1100px) {
     .catalog-controls {
+      flex-wrap: wrap;
       flex-wrap: wrap;
       gap: 11px;
     }

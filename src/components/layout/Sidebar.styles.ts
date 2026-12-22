@@ -204,7 +204,7 @@ export const SidebarContainer = styled.aside`
     margin-top: 5px;
     color: #7d8975;
   }
-  .profile > svg {
+  .profile > svg:last-child {
     margin-left: auto;
     color: #7b8871;
   }

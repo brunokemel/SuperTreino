@@ -2,13 +2,63 @@ import { useEffect, useState } from "react";
 import { useSaved } from "../hooks/useSaved";
 import { initialExercises, days } from "../data/workouts";
 import type { Exercise, Reminder } from "../types";
+function upgradeCatalog(saved: Exercise[]) {
+  if (saved === initialExercises) return saved;
+  try {
+    if (localStorage.getItem("st-catalog-version") === "2") {
+      return saved.map((exercise) => {
+        const original = initialExercises.find(
+          (item) => item.id === exercise.id,
+        );
+        return original &&
+          exercise.demo === original.demo &&
+          exercise.image.includes("strengthlog.com/")
+          ? { ...exercise, image: original.image }
+          : exercise;
+      });
+    }
+  } catch {
+    return saved;
+  }
+  const existing = saved.map((e) => {
+    const original = initialExercises.find(
+      (item) => item.id === e.id && item.name === e.name,
+    );
+    return original ? { ...original, ...e, image: original.image } : e;
+  });
+  return [
+    ...existing,
+    ...initialExercises.filter(
+      (e) => e.id > 10 && !saved.some((item) => item.id === e.id),
+    ),
+  ];
+}
+const normalize = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 export function useAppState() {
   const [page, setPage] = useState("Visão geral");
   const [name, setName] = useSaved("st-name", "");
+  const [profileId, setProfileId] = useSaved("st-profile-id", "");
+  const [variants, setVariants] = useSaved<Record<string, number>>(
+    "st-avatar-colors",
+    {},
+  );
   const [exercises, setExercises] = useSaved<Exercise[]>(
     "st-exercises",
     initialExercises,
+    upgradeCatalog,
   );
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("st-exercises") === JSON.stringify(exercises))
+        localStorage.setItem("st-catalog-version", "2");
+    } catch {
+      /* Storage can be disabled. */
+    }
+  }, [exercises]);
   const [plan, setPlan] = useSaved<number[][]>("st-plan", [
     [1, 2, 3, 4],
     [5],
@@ -100,9 +150,14 @@ export function useAppState() {
   const shown = exercises.filter(
     (e) =>
       (filter === "Todos" || e.group === filter) &&
-      `${e.name} ${e.group} ${e.equipment}`
-        .toLocaleLowerCase("pt-BR")
-        .includes(query.toLocaleLowerCase("pt-BR")),
+      normalize(
+        [
+          e.name,
+          e.group,
+          e.equipment,
+          e.source?.split("/").at(-2)?.replaceAll("-", " "),
+        ].join(" "),
+      ).includes(normalize(query.trim())),
   );
   const navigate = (value: string) => {
     setPage(value);
@@ -120,6 +175,10 @@ export function useAppState() {
     setPage,
     name,
     setName,
+    profileId,
+    setProfileId,
+    variants,
+    setVariants,
     exercises,
     setExercises,
     plan,

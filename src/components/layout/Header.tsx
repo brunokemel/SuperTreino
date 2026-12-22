@@ -1,9 +1,19 @@
+import { Avatar } from "../../features/profile/Avatar";
 import { Bell, CalendarDays, ChevronRight, Menu } from "lucide-react";
 import { useApp } from "../../state/AppContext";
 import { HeaderContainer } from "./Header.styles";
 export function Header() {
-  const { page, name, reminders, setModal, mobile, setMobile, navigate } =
-    useApp();
+  const {
+    page,
+    name,
+    profileId,
+    variants,
+    reminders,
+    setModal,
+    mobile,
+    setMobile,
+    navigate,
+  } = useApp();
   return (
     <HeaderContainer>
       <div className="breadcrumb">
@@ -37,11 +47,15 @@ export function Header() {
           {reminders.some((r) => r.active) && <i />}
         </button>
         <button
-          className="avatar small"
+          style={{ padding: 0, border: 0, borderRadius: "50%" }}
           aria-label="Abrir perfil"
           onClick={() => setModal("login")}
         >
-          {(name || "A")[0].toUpperCase()}
+          <Avatar
+            identity={profileId || name}
+            variant={variants[profileId]}
+            size={34}
+          />
         </button>
       </div>
     </HeaderContainer>

@@ -64,3 +64,9 @@ Importe este repositório na Vercel. O `vercel.json` configura:
 Quando integrar a API, configure `VITE_API_URL` nas variáveis de ambiente da Vercel e faça outro deploy. Publicação não foi executada nesta etapa.
 
 Imagens ilustrativas hospedadas no Unsplash e fontes no Google Fonts requerem acesso à internet. A divisão inicial é demonstrativa; ajuste a execução e as cargas com um profissional.
+
+## Demonstrações e avatares
+
+As 56 demonstrações usam URLs externas do [StrengthLog](https://www.strengthlog.com/exercise-directory/). O diretório permite reutilização com link e crédito em projetos não comerciais. As capas são quadros estáticos em WebP servidos por URLs locais. As animações carregam ao abrir a demonstração. A execução ampliada oferece acesso à página original. Exercícios personalizados não recebem demonstração automática.
+
+O avatar e sua camisa usam o e-mail do perfil local. Para substituir o rosto, veja [fotos dos atletas](src/features/profile/faces/README.md).

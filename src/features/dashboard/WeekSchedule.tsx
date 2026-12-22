@@ -97,7 +97,7 @@ export function WeekSchedule() {
                 <span className="exercise-index">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <img src={e.image} alt="Equipamentos de academia" />
+                <img src={e.image} alt={e.name} loading="lazy" />
                 <div>
                   <strong>{e.name}</strong>
                   <span>
