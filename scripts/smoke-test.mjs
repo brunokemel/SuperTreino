@@ -61,6 +61,26 @@ const defaults = {
   ].map((title, i) => ({ name: title, short: String(i), title, groups: [] })),
 };
 setCatalog(defaults);
+test("Treino IA envia o catálogo e troca apenas a ficha confirmada", async () => {
+  const { trainingContext, replaceDay } = await server.ssrLoadModule("/src/features/trainingContext.ts");
+  const app = {
+    ...defaults,
+    exercises: [exercise, { ...exercise, id: 987, name: "Remada" }],
+    plan: [[1], [1], [], [], []],
+    workoutTitles: defaults.days.map(d => d.title),
+    prescriptions: { "0:1": { sets: 2 }, "1:1": { reps: "9" } },
+  };
+  const context = trainingContext(app, 0);
+  assert.deepEqual(context.catalog[1], ["Remada", "Peito", "Barra"]);
+  assert.deepEqual(context.week[0][1], [[1, 2, "10"]]);
+  assert.ok(!JSON.stringify(context).includes("/midia/"));
+  const items = [{ id: 987, name: "Remada", sets: 3, reps: "12" }];
+  const next = replaceDay(app, 0, "Costas", items);
+  assert.deepEqual(next.plan, [[987], [1], [], [], []]);
+  assert.deepEqual(next.prescriptions, { "0:987": { sets: 3, reps: "12" }, "1:1": { reps: "9" } });
+  assert.deepEqual(app.plan[0], [1]);
+  assert.throws(() => replaceDay({...app, exercises: [exercise]}, 0, "Costas", items));
+});
 function render(Component = App, dados = null, overrides = {}) {
   const sheet = new ServerStyleSheet();
   const account = {

@@ -29,6 +29,9 @@ export function useAppState() {
   );
   const exercises = storedExercises.map(withMedia);
   const [plan, setPlan] = useState(dados?.plan ?? defaultPlan);
+  const [trainingPreferences, setTrainingPreferences] = useState(
+    dados?.trainingPreferences,
+  );
   const [workoutTitles, setWorkoutTitles] = useState(
     dados?.workoutTitles ?? days.map((d) => d.title),
   );
@@ -42,6 +45,7 @@ export function useAppState() {
     import("./Account").Profile["history"]
   >(dados?.history ?? []);
   const sync = useProfileSync(account, {
+    trainingPreferences,
     name,
     color: variants[profileId] ?? null,
     plan,
@@ -139,6 +143,8 @@ export function useAppState() {
 
   return {
     account,
+    trainingPreferences,
+    setTrainingPreferences,
     sync,
     page,
     setPage,

@@ -1,6 +1,7 @@
 import { createContext } from "react";
 import type { Exercise, Reminder } from "../types";
 export type Profile = {
+  trainingPreferences?: { goal: string; level: string; minutes: number };
   name: string;
   color: number | null;
   exercises: Exercise[];
