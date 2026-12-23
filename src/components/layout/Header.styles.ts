@@ -80,6 +80,11 @@ export const HeaderContainer = styled.header`
       margin-right: 4px;
     }
   }
+  @media (max-width: 390px) {
+    .breadcrumb strong {
+      display: none;
+    }
+  }
   @media (max-width: 600px) {
     padding: 0 18px;
     .today-date,

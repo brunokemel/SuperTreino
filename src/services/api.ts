@@ -8,6 +8,7 @@ export async function request<T>(
   method = "GET",
   data?: unknown,
   token?: string,
+  timeoutMs = 15000,
 ): Promise<T> {
   const response = await fetch(base + path, {
     method,
@@ -16,7 +17,7 @@ export async function request<T>(
       ...(data ? { "Content-Type": "application/json" } : {}),
     },
     body: data ? JSON.stringify(data) : undefined,
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (
     response.status === 401 &&

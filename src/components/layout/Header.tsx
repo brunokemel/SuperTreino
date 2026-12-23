@@ -3,6 +3,7 @@ import { Avatar } from "../../features/profile/Avatar";
 import { Bell, CalendarDays, ChevronRight, Menu } from "lucide-react";
 import { useApp } from "../../state/AppContext";
 import { HeaderContainer } from "./Header.styles";
+import { WorkoutChat } from "../../features/WorkoutChat";
 export function Header() {
   const {
     page,
@@ -45,6 +46,7 @@ export function Header() {
           }).format(new Date())}
         </span>
         <div className="top-divider" />
+        <WorkoutChat />
         <button
           className="notification-button"
           aria-label="Ver lembretes"
